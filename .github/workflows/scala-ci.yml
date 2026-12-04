@@ -28,3 +28,33 @@ jobs:
 
       - name: Run booking unit tests
         run: sbt test
+
+  sonar-connection:
+    name: Check SonarQube connection
+    needs: unit-tests
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Join the private network
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:github-ci
+
+      - name: Check SonarQube status
+        shell: bash
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: |
+          response=$(curl --fail --silent --show-error \
+            --connect-timeout 10 --max-time 20 \
+            --retry 2 --retry-connrefused \
+            "$SONAR_HOST_URL/api/system/status")
+          status=$(jq -er '.status' <<< "$response")
+          echo "SonarQube status: $status"
+          test "$status" = "UP"
