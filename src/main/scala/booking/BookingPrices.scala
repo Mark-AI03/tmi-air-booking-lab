@@ -14,3 +14,4 @@ object BookingPrices {
       .sortBy(_.airlineCode)
   }
 }
+
