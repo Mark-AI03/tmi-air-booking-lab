@@ -31,6 +31,10 @@ jobs:
       - name: Run booking unit tests
         run: sbt test
 
+      - name: Run Cucumber airlines booking scenarios
+        run: |
+          sbt 'set Test / fork := true' 'Test / runMain io.cucumber.core.cli.Main --glue booking --plugin pretty src/test/resources/features/booking_prices.feature'
+
   sonar-analysis:
     name: SonarQube analysis
     needs: unit-tests
